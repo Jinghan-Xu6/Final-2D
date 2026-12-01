@@ -59,6 +59,6 @@ public class HUD : MonoBehaviour
     public void UpdateTimerText (float timeLeft)
     {
         // Update the timer text.
-        _timerText.text = $"Time: {Mathf.Round(timeLeft)}";
+        _timerText.text = $"Time: {Mathf.CeilToInt(Mathf.Max(0f, timeLeft))}";
     }
 }

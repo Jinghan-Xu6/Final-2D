@@ -95,6 +95,8 @@ public class GameController : MonoBehaviour
     //  kicked and the rarity of that object.
     public void Kicked(ItemRarity rarity, GameObject kickedObject)
     {
+        if (!_runGame) return;
+
         // Use a switch statement.
         // Based on the rarity of the object kicked, change the number of points
         //      for that rarity category.
@@ -107,7 +109,7 @@ public class GameController : MonoBehaviour
                 _uncommonPoints += 2;
                 break;
             case ItemRarity.Rare:
-                _rarePoints += 5;
+                _rarePoints += 3;
                 break;
         }
 

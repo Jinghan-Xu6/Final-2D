@@ -11,8 +11,10 @@ public class Player : MonoBehaviour
     [SerializeField] private float _speed;
     [SerializeField] private float _jump;
 
+    private const float AnimationGroundGrace = 0.08f;
+    private float _lastSupportedTime = float.NegativeInfinity;
     private bool _facingLeft;
-    private readonly HashSet<Collider2D> _groundContacts = new HashSet<Collider2D>();
+    private readonly HashSet<Collider2D> _supports = new HashSet<Collider2D>();
 
     private Rigidbody2D _rb;
     private Animator _animator;
@@ -51,10 +53,11 @@ public class Player : MonoBehaviour
             _spriteRenderer.flipX = false;
         }
 
-        if (jumpPressed && _groundContacts.Count > 0 && _rb.linearVelocity.y <= 0.05f)
+        if (jumpPressed && _rb.linearVelocity.y <= 0.05f && HasGroundSupport())
         {
             _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, _jump);
-            _groundContacts.Clear();
+            _supports.Clear();
+            _lastSupportedTime = float.NegativeInfinity;
         }
 
         if (kickPressed)
@@ -63,7 +66,17 @@ public class Player : MonoBehaviour
         }
 
         _animator.SetFloat("Speed", Mathf.Abs(horizontalInput));
-        _animator.SetBool("IsGrounded", _groundContacts.Count > 0);
+        if (_supports.Count > 0) _lastSupportedTime = Time.time;
+        _animator.SetBool("IsGrounded", Time.time - _lastSupportedTime < AnimationGroundGrace);
+    }
+
+    private bool HasGroundSupport()
+    {
+        foreach (Collider2D support in _supports)
+        {
+            if (support && support.CompareTag("Ground")) return true;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------------
@@ -89,22 +102,20 @@ public class Player : MonoBehaviour
 
     private void UpdateGroundContact(Collision2D other)
     {
-        if (!other.gameObject.CompareTag("Ground")) return;
-
         for (int i = 0; i < other.contactCount; i++)
         {
             if (other.GetContact(i).normal.y > 0.5f)
             {
-                _groundContacts.Add(other.collider);
+                _supports.Add(other.collider);
                 return;
             }
         }
-        _groundContacts.Remove(other.collider);
+        _supports.Remove(other.collider);
     }
 
     private void OnCollisionExit2D(Collision2D other)
     {
-        _groundContacts.Remove(other.collider);
+        _supports.Remove(other.collider);
     }
 }
 
